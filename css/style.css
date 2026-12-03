@@ -593,3 +593,19 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
   .topbar__refresh.is-busy .icon { animation: none !important; }
 }
+
+/* Messanzeige (nur mit ?messung, siehe js/ui/measure.js) */
+.measure { position: fixed; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 60; display: flex; flex-direction: column; width: min(640px, calc(100% - 24px)); max-height: 45vh; border: 1px solid var(--color-border-strong); border-radius: var(--radius); background: var(--color-surface); color: var(--color-text); font-family: var(--font-mono); font-size: var(--text-2xs); }
+.measure__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 1px solid var(--color-divider); }
+.measure__title { margin-right: auto; font-weight: 600; letter-spacing: var(--tracking); text-transform: uppercase; }
+.measure__head button { padding: 2px 6px; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-bg); color: inherit; font: inherit; }
+.measure__head button:disabled { opacity: 0.5; }
+.measure__body { overflow: auto; padding: 6px 8px; }
+.measure--collapsed .measure__body { display: none; }
+.measure__note { margin: 0 0 6px; color: var(--color-text-muted); }
+.measure table { border-collapse: collapse; margin-bottom: 8px; }
+.measure th, .measure td { padding: 1px 10px 1px 0; text-align: right; white-space: nowrap; }
+.measure th:first-child, .measure td:first-child { text-align: left; }
+.measure th { color: var(--color-text-muted); font-weight: 500; }
+.measure .is-error td { color: var(--danger); }
+.measure textarea { width: 100%; height: 8em; margin-bottom: 6px; font: inherit; }

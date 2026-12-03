@@ -44,7 +44,47 @@ export const session = {
 /** ID für neue Objekte: UUID4 ohne Bindestriche. */
 export const newId = () => crypto.randomUUID().replaceAll('-', '');
 
-async function send(action, extra) {
+// ── Messung ──────────────────────────────────────────────────────────────────
+// Jede Anfrage hinterlässt einen Eintrag (Zeiten in ms); die Messanzeige (?messung) liest sie.
+//   wait:   Wartezeit in der Warteschlange, bis die vorige Anfrage beantwortet war
+//   total:  vom Absenden bis zur gelesenen Antwort (Netz, Google, Backend)
+//   server: Abschnitte im Backend laut Feld ms der Antwort (fehlt bei altem Code.gs)
+const TIMINGS_MAX = 200;
+export const timings = [];
+const timingListeners = new Set();
+
+export function onTiming(listener) {
+  timingListeners.add(listener);
+  return () => timingListeners.delete(listener);
+}
+
+function record(entry) {
+  timings.push(entry);
+  if (timings.length > TIMINGS_MAX) timings.shift();
+  for (const listener of timingListeners) listener(entry);
+}
+
+async function send(action, extra, queuedAt) {
+  const startedAt = performance.now();
+  const entry = { action, at: new Date(), wait: startedAt - queuedAt, total: null, end: null, server: null, ok: false, status: null };
+  try {
+    const result = await exchange(action, extra);
+    entry.server = result.ms ?? null;
+    entry.ok = result.ok;
+    entry.status = result.ok ? 200 : result.status;
+    if (!result.ok) throw new ApiError(result.error ?? `Fehler ${result.status}`, result.status);
+    return result.data;
+  } catch (error) {
+    if (error instanceof ApiError) entry.status ??= error.status;
+    throw error;
+  } finally {
+    entry.end = performance.now();
+    entry.total = entry.end - startedAt;
+    record(entry);
+  }
+}
+
+async function exchange(action, extra) {
   let response;
   try {
     response = await fetch(API_URL, {
@@ -61,15 +101,15 @@ async function send(action, extra) {
   if (!result || typeof result.ok !== 'boolean') {
     throw new ApiError('Unerwartete Antwort vom Backend. Adresse und Freigabe der Web-App prüfen.', 0);
   }
-  if (!result.ok) throw new ApiError(result.error ?? `Fehler ${result.status}`, result.status);
-  return result.data;
+  return result;
 }
 
 // Nacheinander senden: Sonst können sich Antworten überholen und einen alten Stand zeigen.
 let queue = Promise.resolve();
 
 function request(action, extra = {}) {
-  const result = queue.then(() => send(action, extra));
+  const queuedAt = performance.now();
+  const result = queue.then(() => send(action, extra, queuedAt));
   queue = result.catch(() => {});
   return result;
 }
@@ -77,6 +117,7 @@ function request(action, extra = {}) {
 // Teilaufgaben sind Aufgaben mit parent_id. Ändernde Aufrufe liefern alle betroffenen
 // Aufgaben (die bearbeitete zuerst), weil sich übergeordnete Status mitändern.
 export const api = {
+  ping: () => request('ping'), // nur Codeprüfung, für die Messung der Grundlast
   loadAll: () => request('loadAll'), // { tasks, categories, areas, trash }
   createTask: (data) => request('createTask', { data }),
   updateTask: (id, patch) => request('updateTask', { id, data: patch }),

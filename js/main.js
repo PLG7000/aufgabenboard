@@ -93,7 +93,8 @@ function render(state) {
 
 function syncLocation(view) {
   if (viewFromLocation() === view) return;
-  history.pushState(null, '', VIEW_HASHES[view] ?? location.pathname);
+  // Ohne Ansicht-Hash zurück zur reinen Adresse; Parameter wie ?messung bleiben erhalten.
+  history.pushState(null, '', VIEW_HASHES[view] ?? location.pathname + location.search);
 }
 
 function applyLayout(state = getState()) {
@@ -219,5 +220,7 @@ document.body.classList.toggle('sidebar-collapsed', readCollapsed());
 actions.setView(viewFromLocation());
 render(getState());
 if (session.isConfigured() && session.hasCode()) actions.load();
+// Messanzeige nur auf Wunsch nachladen: …/aufgabenboard/?messung
+if (new URLSearchParams(location.search).has('messung')) import('./ui/measure.js').then((m) => m.createMeasure());
 // Animationen erst nach dem ersten Zeichnen einschalten.
 requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('animate')));
