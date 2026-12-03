@@ -1,0 +1,124 @@
+/*
+ * Design-Tokens: minimalistischer Terminal-Stil wie das vorhandene Dashboard.
+ * Heller Grund, weiße Kopfzeilen, 1-px-Linien, keine Schatten und kaum Rundungen,
+ * Versalien für Überschriften, Monospace für Zahlen und Zeiten.
+ * Alle Farben stehen hier und nur hier.
+ */
+:root {
+  color-scheme: light;
+
+  --color-bg: #f5f5f5;
+  --color-surface: #ffffff;
+  --color-surface-hover: #ececea;
+  --color-surface-selected: #e4e4e2;
+  --color-border: #d8d8d8;
+  --color-divider: #e7e7e7;
+  --color-border-strong: #b4b4b2;
+  --color-text: #121212;
+  --color-text-muted: #6b6b69;
+  --color-text-faint: #919191;
+  --color-focus: #1a6fc0;
+  --color-inverse-bg: #121212;
+  --color-inverse-text: #ffffff;
+  --color-backdrop: rgba(17, 17, 16, 0.25);
+  --color-hover-overlay: rgba(17, 17, 17, 0.035);
+  --color-selected-overlay: rgba(17, 17, 17, 0.07);
+  --color-accent: #1a6fc0; /* Zwischenüberschriften */
+
+  /* Übersicht (Gantt) */
+  --gantt-bar: #dcdcda;
+  --gantt-grid: #e9e9e7;
+  --gantt-grid-strong: #d8d8d8;
+
+  /* Bedeutungsfarben */
+  --prio-low: #1a6fc0;
+  --prio-medium: #b26a00;
+  --prio-high: #c0392b;
+  --prio-empty: #d4d4d2;
+  --status-open: #919191;
+  --status-progress: #1a6fc0;
+  --status-progress-soft: #d6e8fa;
+  --status-done: #1a7a3c;
+  --status-done-soft: #dff0e5;
+  --overdue: #c0392b;
+  --overdue-soft: #f9e0dd;
+  --danger: #c0392b;
+
+  /* Kategorie-Palette (Schlüssel wie im Backend) */
+  --cat-blue: #1a6fc0;
+  --cat-teal: #0f7d77;
+  --cat-green: #1a7a3c;
+  --cat-ochre: #8a6d00;
+  --cat-orange: #b85a00;
+  --cat-red: #c0392b;
+  --cat-pink: #b02a6f;
+  --cat-violet: #7a2ea8;
+
+  /* Typografie */
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --text-2xs: 0.6875rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-lg: 1rem;
+  --tracking: 0.1em;
+
+  /* Form und Maße */
+  --radius: 3px;
+  --topbar-h: 41px;
+  --head-h: 41px;
+
+  /* Bewegung */
+  --duration: 140ms;
+  --duration-slow: 220ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg: #111110;
+  --color-surface: #161615;
+  --color-surface-hover: #1f1f1d;
+  --color-surface-selected: #2a2a28;
+  --color-border: #2e2e2c;
+  --color-divider: #232322;
+  --color-border-strong: #4a4a47;
+  --color-text: #e8e8e6;
+  --color-text-muted: #a0a09d;
+  --color-text-faint: #7c7c79;
+  --color-focus: #5aa6ee;
+  --color-inverse-bg: #e8e8e6;
+  --color-inverse-text: #111110;
+  --color-backdrop: rgba(0, 0, 0, 0.55);
+  --color-hover-overlay: rgba(255, 255, 255, 0.035);
+  --color-selected-overlay: rgba(255, 255, 255, 0.07);
+  --color-accent: #5aa6ee;
+
+  --gantt-bar: #33332f;
+  --gantt-grid: #1f1f1d;
+  --gantt-grid-strong: #2e2e2c;
+
+  --prio-low: #5aa6ee;
+  --prio-medium: #e0a040;
+  --prio-high: #e85c4a;
+  --prio-empty: #3a3a37;
+  --status-open: #7c7c79;
+  --status-progress: #5aa6ee;
+  --status-progress-soft: #1b3047;
+  --status-done: #3dbd68;
+  --status-done-soft: #163323;
+  --overdue: #e85c4a;
+  --overdue-soft: #3d1e1a;
+  --danger: #e85c4a;
+
+  --cat-blue: #5aa6ee;
+  --cat-teal: #45c4bb;
+  --cat-green: #3dbd68;
+  --cat-ochre: #d1ae30;
+  --cat-orange: #ee8f3c;
+  --cat-red: #e85c4a;
+  --cat-pink: #e66aa8;
+  --cat-violet: #b57be0;
+}

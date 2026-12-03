@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Nur eigene Dateien ausführen und Daten nur an Google Apps Script senden:
+       schützt den im Browser gespeicherten Zugangscode. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Aufgaben</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23111'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <button type="button" class="icon-btn sidebar-toggle" id="sidebar-toggle" aria-controls="sidebar" aria-expanded="true" aria-label="Seitenleiste einklappen" title="Seitenleiste ein-/ausklappen ( [ )"></button>
+    <button type="button" class="icon-btn menu-button" id="menu-button" aria-label="Menü" aria-controls="sidebar" aria-expanded="false"></button>
+    <h1 class="topbar__title">Aufgaben</h1>
+  </header>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar" aria-label="Seitenleiste"></aside>
+    <main class="main" id="main" aria-labelledby="list-title">
+      <div id="list-view"></div>
+      <div id="overview-view" hidden></div>
+      <div id="trash-view" hidden></div>
+    </main>
+    <section class="panel" id="panel" aria-label="Aufgabendetails"></section>
+  </div>
+  <div class="backdrop" id="backdrop"></div>
+  <div class="gate" id="gate" hidden></div>
+  <div class="toast-region" id="toasts" aria-live="polite"></div>
+  <noscript>Diese App benötigt JavaScript.</noscript>
+</body>
+</html>
