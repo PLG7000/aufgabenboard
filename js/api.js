@@ -9,6 +9,7 @@ import { readPref, removePref, writePref } from './prefs.js';
 
 const TIMEOUT_MS = 45_000;
 const CODE_PREF = 'code';
+const CACHE_PREF = 'cache'; // Datenstand, geschrieben von store.js
 
 export class ApiError extends Error {
   constructor(message, status) {
@@ -35,9 +36,11 @@ export const session = {
   remember() {
     writePref(CODE_PREF, code);
   },
+  /** Abmelden oder Code abgelehnt: auch den gespeicherten Datenstand (store.js) entfernen. */
   forget() {
     code = '';
     removePref(CODE_PREF);
+    removePref(CACHE_PREF);
   },
 };
 
@@ -86,12 +89,16 @@ async function send(action, extra, queuedAt) {
 
 async function exchange(action, extra) {
   let response;
+  const body = JSON.stringify({ code, action, ...extra });
   try {
     response = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ code, action, ...extra }),
+      body,
       credentials: 'omit',
+      // Gespeichert wird im Hintergrund: Die Anfrage soll auch ankommen, wenn die Seite
+      // gleich danach geschlossen wird (iPhone). Browser erlauben das nur bis 64 KB.
+      keepalive: body.length < 60_000,
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch {
@@ -121,7 +128,8 @@ export const api = {
   loadAll: () => request('loadAll'), // { tasks, categories, areas, trash }
   createTask: (data) => request('createTask', { data }),
   updateTask: (id, patch) => request('updateTask', { id, data: patch }),
-  deleteTask: (id) => request('deleteTask', { id }), // samt Teilaufgaben in den Papierkorb
+  // Samt Teilaufgaben in den Papierkorb; Antwort { tasks, trash } erspart das Nachladen des Papierkorbs.
+  deleteTask: (id) => request('deleteTask', { id, data: { with_trash: true } }),
   listTrash: () => request('listTrash'),
   restoreTask: (id) => request('restoreTask', { id }),
 

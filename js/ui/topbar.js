@@ -6,6 +6,10 @@ import { readPref, writePref } from '../prefs.js';
 import { actions } from '../store.js';
 
 const TIME = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
+const DAY_TIME = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+
+/** Uhrzeit, bei älterem Stand (z. B. aus dem Gerätespeicher) mit Datum. */
+const formatSynced = (date) => (date.toDateString() === new Date().toDateString() ? TIME : DAY_TIME).format(date);
 
 export function createTopbar(root) {
   let theme = readPref('theme', 'light') === 'dark' ? 'dark' : 'light';
@@ -43,7 +47,7 @@ export function createTopbar(root) {
   }
 
   function render(state) {
-    let text = state.syncedAt ? `Stand ${TIME.format(state.syncedAt)}` : '';
+    let text = state.syncedAt ? `Stand ${formatSynced(state.syncedAt)}` : '';
     if (state.loading) text = 'Lädt …';
     if (state.pending) text = 'Speichert …';
     // Nur bei Änderung setzen, sonst liest ein Screenreader dieselbe Meldung erneut vor.

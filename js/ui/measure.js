@@ -50,7 +50,7 @@ function toTsv() {
   const nav = performance.getEntriesByType('navigation')[0];
   const lines = [
     `# Gerät: ${navigator.userAgent}`,
-    `# Fensterbreite: ${innerWidth} px; Oberfläche bereit: ${round(nav?.domContentLoadedEventEnd)} ms; erste Daten sichtbar: ${round(firstData)} ms`,
+    `# Fensterbreite: ${innerWidth} px; Oberfläche bereit: ${round(nav?.domContentLoadedEventEnd)} ms; erste Daten sichtbar: ${round(firstData)} ms${fromCache ? ' (Gerätespeicher)' : ''}; aktueller Stand: ${round(fresh)} ms`,
     ['zeit', 'aktion', 'status', 'warten', 'gesamt', 'netz', ...serverKeys.map((k) => `server_${k}`)].join('\t'),
     ...timings.map((t) => [
       t.at.toLocaleTimeString('de-DE'), t.action, t.status, round(t.wait), round(t.total), round(split(t).net),
@@ -60,9 +60,14 @@ function toTsv() {
   return lines.join('\n');
 }
 
-// Zeitpunkt (ms seit Seitenaufruf), zu dem die ersten Daten gezeichnet waren.
-// main.js zeichnet vor diesem Abonnenten, deshalb liegt der Wert nach dem Zeichnen.
+// Zeitpunkte in ms seit Seitenaufruf. main.js zeichnet vor diesem Abonnenten, die Werte
+// liegen deshalb nach dem Zeichnen.
+//   firstData: erste Daten sichtbar; kommen sie aus dem Gerätespeicher, zeichnet main.js sie
+//              schon beim Start (vor DOMContentLoaded), dann gilt dieser Zeitpunkt.
+//   fresh:     aktueller Stand vom Backend übernommen
 let firstData = null;
+let fresh = null;
+const fromCache = getState().loaded;
 
 export function createMeasure() {
   const root = h('section', { class: 'measure', 'aria-label': 'Messung' });
@@ -155,7 +160,7 @@ export function createMeasure() {
     // replaceChildren schriebe null als Text aus, deshalb leere Teile herausfiltern.
     body.replaceChildren(...[
       h('p', { class: 'measure__note' },
-        `Oberfläche bereit ${round(nav?.domContentLoadedEventEnd)} ms · erste Daten sichtbar ${firstData == null ? '–' : `${round(firstData)} ms`} (ab Seitenaufruf)`),
+        `Ab Seitenaufruf: Oberfläche ${round(nav?.domContentLoadedEventEnd)} ms · erste Daten ${firstData == null ? '–' : `${round(firstData)} ms`}${fromCache ? ' (Gerätespeicher)' : ''} · aktueller Stand ${fresh == null ? '–' : `${round(fresh)} ms`}`),
       notice ? h('p', { class: 'measure__note' }, notice) : null,
       fallback ? h('textarea', { readonly: true, value: fallback, onfocus: (e) => e.target.select() }) : null,
       h('table', {},
@@ -169,14 +174,16 @@ export function createMeasure() {
     ].filter(Boolean));
   }
 
-  if (!getState().loaded) {
-    const stop = subscribe((state) => {
-      if (!state.loaded) return;
-      firstData = performance.now();
+  const startSync = getState().syncedAt;
+  if (fromCache) firstData = performance.getEntriesByType('navigation')[0]?.domContentLoadedEventEnd ?? null;
+  const stop = subscribe((state) => {
+    if (state.loaded && firstData == null) firstData = performance.now();
+    if (state.syncedAt !== startSync) {
+      fresh = performance.now();
       stop();
-      render();
-    });
-  }
+    }
+    render();
+  });
   onTiming(render);
   render();
   document.body.append(root);
